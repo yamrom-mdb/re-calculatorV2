@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>razors-edge-roi-estimator-ground-speed-min.html</title>
+  <meta name="description" content="Guided North American ROI estimator for Razors Edge Concaves using acres, bushels per acre, fuel savings, and simple dealer-ready lead capture." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #c10230;
+      --red-dark: #8f0124;
+      --ink: #16181d;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --soft: #f5f7fa;
+      --panel: #ffffff;
+      --success: #17663a;
+      --warning: #b54708;
+      --shadow: 0 18px 45px rgba(16,24,40,.08);
+      --radius: 22px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,sans-serif;background:linear-gradient(180deg,#fff 0%,#f3f5f8 60%,#eceff4 100%);color:var(--ink)}
+    .page{max-width:1180px;margin:0 auto;padding:28px 18px 60px}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:stretch;margin-bottom:22px}
+    .card,.panel,.summary{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .card{padding:32px;position:relative;overflow:hidden}
+    .card:after{content:'';position:absolute;width:320px;height:320px;border-radius:50%;background:rgba(193,2,48,.07);right:-100px;top:-120px;pointer-events:none}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(193,2,48,.08);color:var(--red-dark);padding:8px 12px;border-radius:999px;font-size:13px;font-weight:800;margin-bottom:16px}
+    h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(38px,6vw,62px);line-height:.92;letter-spacing:-.05em;margin:0 0 16px;text-transform:uppercase;position:relative;z-index:1}
+    .hero p{font-size:18px;line-height:1.55;color:#404653;max-width:720px;position:relative;z-index:1}
+    .trust{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;position:relative;z-index:1}
+    .chip{padding:10px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:800}
+    .summary{padding:24px;display:flex;flex-direction:column;gap:16px}
+    .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#14532d;background:#dcfce7;border-radius:999px;padding:6px 10px;width:max-content}
+    .summary h2,.panel h2{margin:0;font-size:22px;letter-spacing:-.03em}
+    .big{font-size:clamp(36px,5vw,52px);line-height:1;font-weight:900;color:var(--red)}
+    .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .mini{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff}
+    .mini .label{font-size:13px;color:var(--muted);margin-bottom:6px}
+    .mini .value{font-size:20px;font-weight:900}
+    .layout{display:grid;grid-template-columns:minmax(0,.96fr) minmax(340px,.74fr);gap:22px;align-items:start}
+    .panel{padding:24px;margin-bottom:22px}
+    .stephead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+    .num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(193,2,48,.1);color:var(--red-dark);font-weight:900;font-size:14px}
+    .help{margin:0 0 18px;color:var(--muted);line-height:1.5}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .field{display:flex;flex-direction:column;gap:7px}
+    label{font-size:13px;font-weight:800;color:#313743}
+    input,select,textarea{width:100%;border:1px solid #d6dae4;border-radius:14px;padding:13px 14px;font:inherit;background:#fff;color:var(--ink);outline:none;transition:border .15s, box-shadow .15s}
+    input:focus,select:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(193,2,48,.1)}
+    .hint{font-size:12px;color:var(--muted);line-height:1.4}.display-money{font-size:18px;font-weight:800;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+    .crop-list{display:grid;gap:12px}
+    .crop-row{display:grid;grid-template-columns:1.15fr .9fr .9fr .9fr auto;gap:10px;align-items:end;padding:14px;border:1px solid var(--line);border-radius:18px;background:#fff}
+    .crop-name{font-weight:900}
+    .crop-value{font-weight:900;color:var(--success);white-space:nowrap;min-width:96px;text-align:right;padding-bottom:12px}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    button,.btn{border:0;border-radius:999px;padding:13px 18px;font:inherit;font-weight:900;cursor:pointer;transition:transform .12s, background .12s, border .12s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    button:hover,.btn:hover{transform:translateY(-1px)}
+    .primary{background:var(--red);color:#fff}.primary:hover{background:var(--red-dark)}
+    .secondary{background:#fff;color:var(--ink);border:1px solid var(--line)} .scenario-btn{border-width:1px;border-style:solid;transition:transform .12s, background .12s, border-color .12s, color .12s, box-shadow .12s}
+.scenario-btn.conservative,.scenario-btn.moderate,.scenario-btn.aggressive{background:#fff;color:var(--ink);border-color:var(--line)}
+.scenario-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(16,24,40,.08)}
+.scenario-btn.active.conservative{background:#f7f7f8;color:#111827;border-color:#111827;box-shadow:0 0 0 2px rgba(17,24,39,.06)}
+.scenario-btn.active.moderate{background:#111827;color:#fff;border-color:#111827;box-shadow:0 8px 18px rgba(17,24,39,.18)}
+.scenario-btn.active.aggressive{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 8px 18px rgba(193,2,48,.2)}
+    details{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:#fff;margin-top:14px}
+    summary{cursor:pointer;font-weight:900}
+    details p,details li{color:#444b58;line-height:1.5}
+    .sticky{position:sticky;top:18px}
+    .result{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff;display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:start;margin-bottom:12px}
+    .result .name{font-weight:900}.result .note{color:var(--muted);font-size:13px;line-height:1.35;grid-column:1/-1}.amount{font-weight:950;font-size:22px;letter-spacing:-.025em;text-align:right}.good{color:var(--success)}.warn{color:var(--warning)}
+    .cta-box{border:1px solid rgba(193,2,48,.16);background:linear-gradient(180deg,#fff 0%,#fff6f8 100%);border-radius:20px;padding:18px;margin-top:14px}
+    .cta-box h3{margin:0 0 8px;font-size:18px}.cta-box p{margin:0 0 14px;color:#4b5563;line-height:1.5;font-size:14px}
+    .cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .copy-box{width:100%;min-height:140px;border-radius:16px;border:1px solid var(--line);padding:12px;color:#313743;resize:vertical;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin-top:12px}
+    .disclaimer{color:var(--muted);font-size:12px;line-height:1.45;padding:2px 4px 0}
+    .hide{display:none}
+    .toast{position:fixed;right:18px;bottom:18px;background:#111827;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s, transform .2s;z-index:10}.toast.show{opacity:1;transform:translateY(0)}
+    @media (max-width:980px){.hero,.layout{grid-template-columns:1fr}.sticky{position:static}}
+    @media (max-width:760px){.page{padding-inline:12px}.card,.summary,.panel{padding:20px;border-radius:18px}.form-grid,.mini-grid,.cta-grid{grid-template-columns:1fr}.crop-row{grid-template-columns:1fr}.crop-value{text-align:left;padding-bottom:0}.hero p{font-size:16px}}
+    @media print{body{background:#fff}.actions,.copy-box,details,.toast,.cta-box{display:none!important}.page{max-width:none}.panel,.card,.summary{box-shadow:none}.hero,.layout{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="brandbar" aria-label="Thunderstruck Ag branding">
+      <div class="brandwrap">
+        <img class="brandlogo" src="https://thunderstruckag.com/wp-content/uploads/2024/06/TSMAg-Logo-Primary.png" alt="Thunderstruck Ag Equipment logo" width="287" height="73" loading="eager" referrerpolicy="no-referrer" />
+      </div>
+    </header>
+    <section class="hero">
+      <div class="card">
+        <div class="eyebrow">North America version · guided estimator</div>
+        <h1>See How Quickly Razors Edge Concaves Could Pay for Themselves</h1>
+        <p>Get a quick estimate of how much Razors Edge Concaves could save you during harvest. Enter your acres, yield, and fuel cost to see the potential impact from reduced grain loss, lower fuel use, and increased harvesting efficiency.</p>
+        <div class="trust">
+          <div class="chip">Acres + bushels</div>
+          <div class="chip">CAD or USD</div>
+          <div class="chip">Conservative presets</div>
+          <div class="chip">Dealer-ready summary</div>
+        </div>
+      </div>
+      <aside class="summary" aria-live="polite">
+        <span class="badge">Live estimate</span>
+        <h2>Estimated payback</h2>
+        <div class="big" id="paybackHero">—</div>
+        <div class="mini-grid">
+          <div class="mini"><div class="label">Estimated Annual Value</div><div class="value" id="annualHero">—</div></div>
+          <div class="mini"><div class="label">Estimated Harvest Days Saved</div><div class="value" id="daysHero">—</div></div>
+        </div>
+        <div class="mini"><div class="label">3-year net gain</div><div class="value" id="netHero">—</div></div>
+      </aside>
+    </section>
+
+    <section class="layout">
+      <div>
+        <section class="panel">
+          <div class="stephead"><div class="num">1</div><h2>Farm Setup: Start with a few simple numbers to get a quick estimate of your potential savings</h2></div>
+          <p class="help">Start with the basics. Most users only need these numbers to get a useful first estimate.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="currency">Currency</label>
+              <select id="currency"><option value="USD">USD</option><option value="CAD">CAD</option></select>
+            </div>
+            <div class="field">
+              <label for="combineModel">Combine model</label>
+              <select id="combineModel">
+                <option value="Case 88">Case 88</option>
+                <option value="Fendt Ideal 7">Fendt Ideal 7</option>
+                <option value="Fendt">Fendt</option>
+                <option value="Flagship">Flagship</option>
+                <option value="New Holland">New Holland</option>
+                <option value="JD Small Rotor">JD Small Rotor</option>
+                <option value="STS">STS</option>
+                <option value="X9">X9</option>
+              </select>
+              <div class="hint">The installed Razors Edge cost per combine updates automatically based on currency and model.</div>
+            </div>
+            <div class="field">
+              <label for="machines">Number of combines</label>
+              <input id="machines" type="number" min="1" step="1" value="1">
+            </div>
+            <div class="field">
+              <label for="totalAcres">Total harvested acres</label>
+              <input id="totalAcres" type="number" min="0" step="1" value="4000">
+              <div class="hint">All acres harvested by the combines you are evaluating.</div>
+            </div>
+            <div class="field">
+              <label for="capacity">Current harvest pace per combine (acres/day)</label>
+              <input id="capacity" type="number" min="0" step="1" value="200">
+              <div class="hint">Your current field pace before the throughput gain.</div>
+            </div>
+            <div class="field">
+              <label for="fuelPrice"><span id="fuelPriceLabel">Diesel price per gallon</span></label>
+              <input id="fuelPrice" type="number" min="0" step="0.01" value="3.75">
+            </div>
+            <div class="field">
+              <label for="fuelUnit">Fuel measurement</label>
+              <div class="display-money" id="fuelUnitDisplay">gal</div>
+              <div class="hint" id="fuelUnitHint">United States: uses gallons (gal).</div>
+            </div>
+            <div class="field">
+              <label for="systemCost">Installed Razors Edge cost per combine</label>
+              <input id="systemCost" type="hidden" value="9000">
+              <div class="display-money" id="systemCostDisplay">US$9,000</div>
+              <div class="hint">This updates automatically from the selected currency and combine model.</div>
+            </div>
+            <div class="field">
+              <label for="totalSystemCost">Total installed Razors Edge cost</label>
+              <input id="totalSystemCost" type="hidden" value="7500">
+              <div class="display-money" id="totalSystemCostDisplay">US$7,500</div>
+              <div class="hint">Calculated as installed cost per combine × number of combines.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="stephead"><div class="num">2</div><h2>Your Crops & Potential Grain Savings</h2></div>
+          <p class="help">Enter the acres you harvest and your average crop price to estimate how much grain loss Razors Edge Concaves could help recover.</p>
+          <div class="crop-list" id="cropRows">
+            <div class="crop-row" data-crop="Soybeans">
+              <div class="field"><label class="crop-name">Soybeans</label><div class="hint">60 lb per bushel</div></div>
+              <div class="field"><label>Acres</label><input class="crop-acres" type="number" min="0" step="1" value="2200"></div>
+              <div class="field"><label>Price per bu</label><input class="crop-price" type="number" min="0" step="0.01" value="11.50"><div class="hint">Enter in the selected currency.</div></div>
+              <div class="field"><label>Expected bushels recovered per acre</label><input class="crop-saved" type="number" min="1" step="0.01" value="1.00"></div>
+              <div class="crop-value">—</div>
+            </div>
+            <div class="crop-row" data-crop="Corn">
+              <div class="field"><label class="crop-name">Corn</label><div class="hint">56 lb per bushel</div></div>
+              <div class="field"><label>Acres</label><input class="crop-acres" type="number" min="0" step="1" value="1400"></div>
+              <div class="field"><label>Price per bu</label><input class="crop-price" type="number" min="0" step="0.01" value="4.50"><div class="hint">Enter in the selected currency.</div></div>
+              <div class="field"><label>Expected bushels recovered per acre</label><input class="crop-saved" type="number" min="1" step="0.01" value="2.00"></div>
+              <div class="crop-value">—</div>
+            </div>
+            <div class="crop-row" data-crop="Wheat">
+              <div class="field"><label class="crop-name">Wheat</label><div class="hint">60 lb per bushel</div></div>
+              <div class="field"><label>Acres</label><input class="crop-acres" type="number" min="0" step="1" value="400"></div>
+              <div class="field"><label>Price per bu</label><input class="crop-price" type="number" min="0" step="0.01" value="6.00"><div class="hint">Enter in the selected currency.</div></div>
+              <div class="field"><label>Expected bushels recovered per acre</label><input class="crop-saved" type="number" min="1" step="0.01" value="1.00"></div>
+              <div class="crop-value">—</div>
+            </div>
+            <div class="crop-row" data-crop="Canola / Other">
+              <div class="field"><label class="crop-name">Canola / Other</label><div class="hint">Optional row</div></div>
+              <div class="field"><label>Acres</label><input class="crop-acres" type="number" min="0" step="1" value="0"></div>
+              <div class="field"><label>Price per bu</label><input class="crop-price" type="number" min="0" step="0.01" value="0"><div class="hint">Enter in the selected currency.</div></div>
+              <div class="field"><label>Expected bushels recovered per acre</label><input class="crop-saved" type="number" min="1" step="0.01" value="1.00"></div>
+              <div class="crop-value">—</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="secondary scenario-btn conservative" type="button" id="conservative">Conservative</button>
+            <button class="secondary scenario-btn moderate" type="button" id="moderate">Moderate</button>
+            <button class="secondary scenario-btn aggressive" type="button" id="aggressive">Aggressive</button>
+          </div>
+          <p class="disclaimer">Scenario settings automatically adjust estimated grain recovery per acre. (These are planning examples, not guaranteed performance claims.)</p>
+        </section>
+
+        <section class="panel">
+          <div class="stephead"><div class="num">3</div><h2>Advanced Harvest Assumptions (Optional)</h2></div>
+          <p class="help">Want to fine-tune your estimate? Adjust these settings based on your own harvest experience and machine performance.</p>
+          <details>
+            <summary>Open advanced settings</summary>
+            <div class="form-grid" style="margin-top:14px">
+              <div class="field">
+                <label for="fuelSavings">Fuel savings, gallons per acre</label>
+                <input id="fuelSavings" type="number" min="0" step="0.001" value="0.182">
+                <div class="hint">0.182 gal/ac is the North American equivalent of 1.7 L/ha. Actual fuel savings also scale with faster ground speed and fewer hours in the field.</div>
+              </div>
+              <div class="field">
+                <label for="throughputGain">Ground speed increase (mph)</label>
+                <input id="throughputGain" type="number" min="0" step="0.01" value="0.5">
+                <div class="hint">Minimum preset is 0.5 mph. This increases acres per hour and contributes to fuel savings.</div>
+              </div>
+            </div>
+            <details>
+              <summary>How the math works</summary>
+              <p>Annual grain recovery = crop acres × price per bushel × bushels recovered per acre. Annual fuel savings = harvested acres × gallons saved per acre × diesel price. Payback = total investment ÷ annual value. 3-year net gain = annual value × 3 − total investment.</p>
+            </details>
+          </details>
+        </section>
+      </div>
+
+      <aside class="sticky">
+        <section class="panel">
+          <h2>Your Estimated Results</h2>
+          <p class="help">The first three numbers below are the ones most growers care about.</p>
+          <div class="result"><div class="name">Estimated Payback Period</div><div class="amount" id="payback">—</div><div class="note">Shown in harvest seasons for simpler decision-making.</div></div>
+          <div class="result"><div class="name">Estimated Annual Value</div><div class="amount good" id="annualSavings">—</div><div class="note">Recovered grain plus fuel savings.</div></div>
+          <div class="result"><div class="name">Estimated Harvest Days Saved</div><div class="amount good" id="daysSaved">—</div><div class="note" id="harvestWindow">Based on your acres/hour and ground speed increase.</div></div>
+          <details>
+            <summary>See full breakdown</summary>
+            <div style="margin-top:12px">
+              <div class="result"><div class="name">Annual grain recovery</div><div class="amount good" id="lossRecovery">—</div><div class="note">Value of bushels saved across the crop acres entered.</div></div>
+              <div class="result"><div class="name">Annual fuel savings</div><div class="amount good" id="fuelSavingsResult">—</div><div class="note">Harvested acres × gallons saved per acre × diesel price.</div></div>
+              <div class="result"><div class="name">Total investment</div><div class="amount" id="investment">—</div><div class="note">Number of combines × installed cost per combine.</div></div>
+              <div class="result"><div class="name">3-year net gain</div><div class="amount good" id="netGain">—</div><div class="note" id="roiNote">3-year savings minus investment.</div></div>
+              <div class="result"><div class="name">Bushels needed for 1-season payback</div><div class="amount" id="breakEven">—</div><div class="note">Average bushels recovered per acre needed across priced acres, after fuel savings.</div></div>
+            </div>
+          </details>
+
+          <div class="cta-box">
+            <h3>Use this estimate in sales follow-up</h3>
+            <p>Copy the summary below and send it by email, text, or quote follow-up. For lead generation, replace these buttons with your CRM form or dealer contact CTA.</p>
+            <div class="cta-grid">
+              <button class="primary" type="button" id="copyResults">Copy estimate</button>
+              <button class="secondary" type="button" onclick="window.print()">Print / Save PDF</button>
+            </div>
+            <textarea class="copy-box" id="copyBox" readonly aria-label="Copyable ROI estimate summary"></textarea>
+          </div>
+
+          <div class="actions">
+            <button class="secondary" type="button" id="reset">Reset sample</button>
+          </div>
+          <p class="disclaimer">This tool is for scenario planning, not a guarantee. Actual ROI depends on crop, measured grain loss, combine setup, grain moisture, harvest timing, field conditions, and operator decisions.</p>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Estimate copied</div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const inputs = document.querySelectorAll('input, select');
+    const cropRows = Array.from(document.querySelectorAll('#cropRows .crop-row'));
+
+    const PRICING = {
+      USD: { 'Case 88': 7500, 'Fendt Ideal 7': 6499, 'Fendt': 9499, 'Flagship': 7500, 'New Holland': 10999, 'JD Small Rotor': 7500, 'STS': 7500, 'X9': 9499 },
+      CAD: { 'Case 88': 9999, 'Fendt Ideal 7': 9999, 'Fendt': 13999, 'Flagship': 9999, 'New Holland': 14999, 'JD Small Rotor': 9999, 'STS': 9999, 'X9': 13999 }
+    };
+
+    const sample = {
+      currency: 'USD', combineModel: 'Case 88', totalAcres: 4000, machines: 1, capacity: 200, fuelPrice: 3.75, systemCost: 7500, totalSystemCost: 7500, fuelSavings: 0.182, throughputGain: 19,
+      crops: [
+        { acres: 2200, price: 11.50, saved: 1.0 },
+        { acres: 1400, price: 4.50, saved: 2.0 },
+        { acres: 400,  price: 6.00, saved: 0.5 },
+        { acres: 0,    price: 0,    saved: 0 }
+      ]
+    };
+
+    function n(id){ const v = String($(id).value).replace(/[^0-9.-]/g,''); const num = parseFloat(v); return Number.isFinite(num) ? num : 0; }
+    function money(value){ const c = $('currency').value === 'CAD' ? 'CA$' : 'US$'; return c + new Intl.NumberFormat('en-US',{minimumFractionDigits:0, maximumFractionDigits:0}).format(value || 0); }
+    function updateFuelUnits(){
+      const cad = $('currency').value === 'CAD';
+      $('fuelUnitDisplay').textContent = cad ? 'L' : 'gal';
+      $('fuelUnitHint').textContent = cad ? 'Canada: uses litres (L).' : 'United States: uses gallons (gal).';
+      $('fuelPriceLabel').textContent = 'Diesel price per ' + (cad ? 'L' : 'gal');
+    }
+    function num(value, decimals=1){ return new Intl.NumberFormat('en-US',{minimumFractionDigits:decimals, maximumFractionDigits:decimals}).format(value || 0); }
+    function updateSystemCostFromModel(){
+      const currency = $('currency').value;
+      const model = $('combineModel').value;
+      const price = PRICING[currency] && PRICING[currency][model] ? PRICING[currency][model] : 0;
+      $('systemCost').value = price;
+      $('systemCostDisplay').textContent = money(price);
+      updateTotalSystemCost();
+    }
+    function updateTotalSystemCost(){
+      const perCombine = parseFloat($('systemCost').value) || 0;
+      const machines = Math.max(parseInt($('machines').value, 10) || 1, 1);
+      const total = perCombine * machines;
+      $('totalSystemCost').value = total;
+      $('totalSystemCostDisplay').textContent = money(total);
+    }
+
+    function readCrops(){
+      return cropRows.map(row => {
+        const acres = parseFloat(row.querySelector('.crop-acres').value) || 0;
+        const price = parseFloat(row.querySelector('.crop-price').value) || 0;
+        const saved = parseFloat(row.querySelector('.crop-saved').value) || 0;
+        const value = acres * price * saved;
+        return { name: row.dataset.crop, acres, price, saved, value, row };
+      });
+    }
+
+    function calculate(){
+      const minimumSavedBu = 1.0;
+      const totalAcres = n('totalAcres');
+      const machines = Math.max(n('machines'), 1);
+      const capacity = n('capacity');
+      const fuelPrice = n('fuelPrice');
+      const systemCost = n('systemCost');
+      const totalSystemCost = n('totalSystemCost');
+      const fuelSavingsGal = n('fuelSavings');
+      const throughputGain = n('throughputGain');
+      const crops = readCrops();
+
+      const lossRecovery = crops.reduce((sum, crop) => sum + crop.value, 0);
+      crops.forEach(crop => crop.row.querySelector('.crop-value').textContent = money(crop.value));
+
+      const fuelSavings = totalAcres * fuelSavingsGal * fuelPrice;
+      const annualSavings = lossRecovery + fuelSavings;
+      const investment = totalSystemCost > 0 ? totalSystemCost : machines * systemCost;
+      const payback = annualSavings > 0 ? investment / annualSavings : Infinity;
+      const threeYearSavings = annualSavings * 3;
+      const netGain = threeYearSavings - investment;
+      const roi = investment > 0 ? (netGain / investment) * 100 : 0;
+
+      const currentDays = capacity > 0 ? totalAcres / (capacity * machines) : 0;
+      const currentSpeed = capacity > 0 ? capacity : 0;
+      const improvedSpeed = Math.max(currentSpeed + throughputGain, currentSpeed + 0.5);
+      const improvedDays = improvedSpeed > 0 ? totalAcres / (improvedSpeed * machines) : 0;
+      const daysSaved = Math.max(currentDays - improvedDays, 0);
+
+      const cropValueDenominator = crops.reduce((sum, crop) => sum + (crop.acres * crop.price), 0);
+      const breakEvenSavedBu = cropValueDenominator > 0 ? Math.max((investment - fuelSavings) / cropValueDenominator, 0) : 0;
+
+      $('payback').textContent = Number.isFinite(payback) ? num(payback, 2) + ' seasons' : '—';
+      $('annualSavings').textContent = money(annualSavings);
+      $('daysSaved').textContent = num(daysSaved, 1) + ' days';
+      $('harvestWindow').textContent = 'Current estimate: ' + num(currentDays,1) + ' days. With throughput gain: ' + num(improvedDays,1) + ' days.';
+      $('lossRecovery').textContent = money(lossRecovery);
+      $('fuelSavingsResult').textContent = money(fuelSavings);
+      $('investment').textContent = money(investment);
+      $('netGain').textContent = money(netGain);
+      $('netGain').classList.toggle('warn', netGain < 0);
+      $('netGain').classList.toggle('good', netGain >= 0);
+      $('roiNote').textContent = 'Estimated 3-year ROI: ' + num(roi,0) + '%.';
+      $('breakEven').textContent = num(breakEvenSavedBu, 2) + ' bu/ac';
+
+      $('paybackHero').textContent = Number.isFinite(payback) ? num(payback, 2) + ' seasons' : '—';
+      $('annualHero').textContent = money(annualSavings);
+      $('daysHero').textContent = num(daysSaved,1) + ' days';
+      $('netHero').textContent = money(netGain);
+
+      const cropLines = crops.filter(c => c.acres > 0 && c.price > 0 && c.saved > 0).map(c => `- ${c.name}: ${c.acres.toLocaleString('en-US')} ac × ${money(c.price)}/bu × ${num(c.saved,2)} bu/ac = ${money(c.value)}`).join('\n');
+      $('copyBox').value = `Razors Edge ROI estimate
+
+Farm setup
+- Currency: ${$('currency').value}
+- Combine model: ${$('combineModel').value}
+- Total harvested acres: ${totalAcres.toLocaleString('en-US')}
+- Combines: ${machines}
+- Current harvest pace: ${capacity.toLocaleString('en-US')} acres/day/combine
+- Diesel price: ${money(fuelPrice)}/${$('currency').value === 'CAD' ? 'L' : 'gal'}
+- Installed cost per combine: ${money(systemCost)}
+- Total installed cost: ${money(investment)}
+
+Grain recovery assumptions
+${cropLines || '- No crop values entered'}
+
+Results
+- Annual grain recovery: ${money(lossRecovery)}
+- Annual fuel savings: ${money(fuelSavings)}
+- Total annual value: ${money(annualSavings)}
+- Total investment: ${money(investment)}
+- Payback period: ${Number.isFinite(payback) ? num(payback,2) + ' harvest seasons' : 'N/A'}
+- Harvest days saved: ${num(daysSaved,1)} days
+- 3-year net gain: ${money(netGain)}
+- 3-year ROI: ${num(roi,0)}%
+- Average bushels needed for 1-season payback: ${num(breakEvenSavedBu,2)} bu/ac
+
+This is a scenario-planning estimate, not a guarantee. Actual ROI depends on measured grain loss, crop, combine setup, harvest timing, field conditions, operator decisions, acres per hour, and fuel use.`;
+    }
+
+    function setScenarioState(type){
+      ['conservative','moderate','aggressive'].forEach(id => {
+        const btn = $(id);
+        btn.classList.remove('active','alt');
+      });
+      const activeBtn = $(type);
+      if(activeBtn){
+        activeBtn.classList.add('active');
+      }
+    }
+
+    function setScenario(type){
+      const presets = {
+        conservative: [1.0, 1.0, 1.0, 0.5],
+        moderate: [1.0, 2.0, 1.0, 0.7],
+        aggressive: [1.5, 3.0, 1.0, 1.0]
+      }[type];
+      cropRows.forEach((row, idx) => row.querySelector('.crop-saved').value = presets[idx]);
+      setScenarioState(type);
+      calculate();
+    }
+
+    function resetSample(){
+      $('currency').value = sample.currency;
+      $('combineModel').value = sample.combineModel;
+      ['totalAcres','machines','capacity','fuelPrice','systemCost','totalSystemCost','fuelSavings','throughputGain'].forEach(k => $(k).value = sample[k]);
+
+      updateSystemCostFromModel();
+      updateTotalSystemCost();
+      cropRows.forEach((row, idx) => {
+        row.querySelector('.crop-acres').value = sample.crops[idx].acres;
+        row.querySelector('.crop-price').value = sample.crops[idx].price;
+        row.querySelector('.crop-saved').value = sample.crops[idx].saved;
+      });
+      calculate();
+    }
+
+    async function copyResults(){
+      $('copyBox').select();
+      try { await navigator.clipboard.writeText($('copyBox').value); } catch(e){ document.execCommand('copy'); }
+      const toast = $('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    $('currency').addEventListener('input', () => { updateSystemCostFromModel(); updateFuelUnits(); calculate(); });
+    $('combineModel').addEventListener('input', () => { updateSystemCostFromModel(); calculate(); });
+    $('machines').addEventListener('input', () => { updateTotalSystemCost(); calculate(); });
+    inputs.forEach(el => { if(el.id !== 'currency' && el.id !== 'combineModel' && el.id !== 'machines') el.addEventListener('input', calculate); });
+    $('copyResults').addEventListener('click', copyResults);
+    $('reset').addEventListener('click', resetSample);
+    $('conservative').addEventListener('click', () => setScenario('conservative'));
+    $('moderate').addEventListener('click', () => setScenario('moderate'));
+    $('aggressive').addEventListener('click', () => setScenario('aggressive'));
+    setScenarioState('conservative');
+    updateSystemCostFromModel();
+    updateFuelUnits();
+    updateTotalSystemCost();
+    calculate();
+  </script>
+</body>
+</html>
